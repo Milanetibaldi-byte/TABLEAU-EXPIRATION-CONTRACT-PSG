@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSG — Contrats Joueurs</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #001744;
+    --red: #DA0000;
+    --red-glow: rgba(218,0,0,0.25);
+    --gold: #FFD700;
+    --white: #ffffff;
+    --muted: rgba(255,255,255,0.45);
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,60,140,0.6) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 90% 80%, rgba(218,0,0,0.12) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17' fill='none' stroke='rgba(255,255,255,0.025)' stroke-width='1'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+  .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 48px 24px 64px; }
+
+/* HEADER */
+header { text-align: center; margin-bottom: 48px; animation: fadeDown 0.7s ease both; }
+.logo-wrap { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px; }
+.psg-crest { width: 80px; height: auto; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.5)); }
+.header-text { text-align: left; }
+.club-name {
+font-family: ‘Bebas Neue’, sans-serif; font-size: 46px; letter-spacing: 5px;
+background: linear-gradient(135deg, #fff 30%, var(–gold) 100%);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1;
+}
+.subtitle { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(–muted); margin-top: 5px; }
+.red-line { width: 80px; height: 3px; background: var(–red); margin: 16px auto 0; border-radius: 2px; }
+
+/* FILTERS */
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; animation: fadeUp 0.6s 0.2s ease both; }
+.filter-btn {
+padding: 7px 18px; border-radius: 100px; border: 1px solid var(–border);
+background: var(–card); color: var(–muted); font-family: ‘DM Sans’, sans-serif;
+font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+}
+.filter-btn:hover { border-color: rgba(255,255,255,0.25); color: var(–white); }
+.filter-btn.active { background: var(–red); border-color: var(–red); color: var(–white); box-shadow: 0 0 16px var(–red-glow); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 24px; animation: fadeUp 0.6s 0.3s ease both; }
+.search-wrap svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: 0.4; }
+#search {
+width: 100%; padding: 12px 16px 12px 44px; background: var(–card);
+border: 1px solid var(–border); border-radius: 12px; color: var(–white);
+font-family: ‘DM Sans’, sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s;
+}
+#search::placeholder { color: var(–muted); }
+#search:focus { border-color: rgba(255,255,255,0.25); }
+
+/* TABLE */
+.table-wrap { border-radius: 16px; border: 1px solid var(–border); overflow: hidden; animation: fadeUp 0.6s 0.4s ease both; backdrop-filter: blur(12px); }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: rgba(255,255,255,0.05); }
+th {
+padding: 14px 20px; text-align: left; font-size: 11px; font-weight: 600;
+letter-spacing: 2px; text-transform: uppercase; color: var(–muted);
+cursor: pointer; user-select: none; white-space: nowrap; transition: color 0.2s;
+}
+th:hover { color: var(–white); }
+th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.4; font-size: 10px; }
+th.sorted .sort-icon { opacity: 1; color: var(–gold); }
+tbody tr { border-top: 1px solid var(–border); cursor: pointer; transition: background 0.18s; animation: rowIn 0.4s ease both; }
+tbody tr:hover { background: rgba(255,255,255,0.07); }
+tbody tr:hover td:first-child strong { color: var(–gold); }
+td { padding: 16px 20px; font-size: 14px; font-weight: 400; }
+td strong { transition: color 0.2s; }
+.click-hint { font-size: 11px; color: var(–muted); margin-top: 3px; font-style: italic; font-weight: 300; }
+
+.badge { display: inline-block; padding: 4px 11px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+.badge-gk  { background: rgba(255,170,0,0.15); color: #ffaa00; border: 1px solid rgba(255,170,0,0.25); }
+.badge-def { background: rgba(0,180,255,0.12); color: #4db8ff; border: 1px solid rgba(0,180,255,0.2); }
+.badge-mid { background: rgba(100,220,130,0.12); color: #6edc82; border: 1px solid rgba(100,220,130,0.2); }
+.badge-att { background: rgba(218,0,0,0.15); color: #ff6060; border: 1px solid rgba(218,0,0,0.25); }
+
+.contract-wrap { display: flex; align-items: center; gap: 12px; }
+.contract-year { font-family: ‘Bebas Neue’, sans-serif; font-size: 20px; letter-spacing: 1px; min-width: 54px; }
+.year-2027 { color: var(–red); }
+.year-2028 { color: #ff9c40; }
+.year-2029 { color: var(–gold); }
+.year-2030 { color: #7be3a0; }
+.bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; }
+.fill-2027 { background: var(–red); width: 25%; }
+.fill-2028 { background: #ff9c40; width: 50%; }
+.fill-2029 { background: var(–gold); width: 75%; }
+.fill-2030 { background: #7be3a0; width: 100%; }
+
+.stats { display: flex; gap: 20px; margin-top: 28px; flex-wrap: wrap; animation: fadeUp 0.6s 0.5s ease both; }
+.stat-card { flex: 1; min-width: 120px; background: var(–card); border: 1px solid var(–border); border-radius: 12px; padding: 16px 20px; text-align: center; }
+.stat-num { font-family: ‘Bebas Neue’, sans-serif; font-size: 34px; letter-spacing: 1px; line-height: 1; }
+.stat-label { font-size: 11px; color: var(–muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+.empty { text-align: center; padding: 48px; color: var(–muted); font-size: 14px; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+position: fixed; inset: 0; z-index: 100;
+background: rgba(0,10,30,0.85); backdrop-filter: blur(8px);
+display: flex; align-items: center; justify-content: center; padding: 20px;
+opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+background: linear-gradient(145deg, #002060 0%, #001234 100%);
+border: 1px solid rgba(255,215,0,0.2);
+border-radius: 20px; width: 100%; max-width: 560px;
+max-height: 88vh; overflow-y: auto;
+box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+transform: translateY(24px) scale(0.96); opacity: 0;
+transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.35s ease;
+scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+.modal-header {
+position: relative; padding: 28px 28px 20px;
+border-bottom: 1px solid var(–border);
+background: linear-gradient(135deg, rgba(218,0,0,0.08) 0%, transparent 60%);
+}
+.modal-close {
+position: absolute; top: 20px; right: 20px;
+width: 32px; height: 32px; border-radius: 50%;
+background: rgba(255,255,255,0.08); border: 1px solid var(–border);
+color: var(–muted); font-size: 16px; cursor: pointer;
+display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.modal-close:hover { background: var(–red); color: white; border-color: var(–red); }
+.modal-player-name {
+font-family: ‘Bebas Neue’, sans-serif; font-size: 36px; letter-spacing: 2px;
+background: linear-gradient(135deg, #fff 40%, var(–gold));
+-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+line-height: 1; margin-bottom: 8px;
+}
+.modal-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.modal-tag { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.06); border: 1px solid var(–border); color: var(–muted); }
+.modal-tag.highlight { background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.3); color: var(–gold); }
+
+/* Modal body with fade-in animation */
+.modal-body { padding: 24px 28px 28px; }
+.modal-content-inner {
+animation: contentFadeIn 0.5s ease both;
+}
+@keyframes contentFadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.info-item {
+background: rgba(255,255,255,0.04); border: 1px solid var(–border); border-radius: 10px; padding: 12px 14px;
+animation: contentFadeIn 0.4s ease both;
+}
+.info-item:nth-child(1) { animation-delay: 0.05s; }
+.info-item:nth-child(2) { animation-delay: 0.10s; }
+.info-item:nth-child(3) { animation-delay: 0.15s; }
+.info-item:nth-child(4) { animation-delay: 0.20s; }
+.info-item:nth-child(5) { animation-delay: 0.25s; }
+.info-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(–muted); margin-bottom: 4px; }
+.info-value { font-size: 15px; font-weight: 500; }
+
+.section-title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(–muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ‘’; flex: 1; height: 1px; background: var(–border); }
+
+.career-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.career-item {
+display: flex; align-items: center; gap: 12px;
+padding: 10px 14px; border-radius: 10px;
+background: rgba(255,255,255,0.03); border: 1px solid var(–border); font-size: 13px;
+animation: contentFadeIn 0.4s ease both;
+}
+.career-dot { width: 8px; height: 8px; border-radius: 50%; background: var(–gold); flex-shrink: 0; }
+.career-years { color: var(–muted); font-size: 12px; margin-left: auto; white-space: nowrap; }
+
+.bio-text {
+font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.75); font-weight: 300;
+animation: contentFadeIn 0.4s 0.3s ease both;
+}
+
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+@keyframes rowIn    { from{opacity:0} to{opacity:1} }
+
+@media (max-width: 600px) {
+.contract-wrap .bar-track { display: none; }
+td { padding: 13px 14px; font-size: 13px; }
+th { padding: 12px 14px; }
+.club-name { font-size: 32px; }
+.info-grid { grid-template-columns: 1fr; }
+.modal-player-name { font-size: 28px; }
+.modal-header, .modal-body { padding-left: 20px; padding-right: 20px; }
+.logo-wrap { flex-direction: column; gap: 10px; }
+.header-text { text-align: center; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-wrap">
+      <!-- Vrai écusson PSG SVG -->
+      <svg class="psg-crest" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fond écusson -->
+        <path d="M100 8 L185 45 L185 135 Q185 200 100 232 Q15 200 15 135 L15 45 Z" fill="#001744" stroke="#FFD700" stroke-width="4"/>
+        <!-- Bande rouge centrale -->
+        <rect x="15" y="88" width="170" height="60" fill="#DA0000"/>
+        <!-- Cercle central -->
+        <circle cx="100" cy="118" r="38" fill="#001744" stroke="#FFD700" stroke-width="3"/>
+        <!-- Tour Eiffel stylisée -->
+        <g fill="#FFD700">
+          <polygon points="100,82 107,95 93,95" />
+          <polygon points="93,95 107,95 110,108 90,108" />
+          <rect x="90" y="108" width="20" height="4" rx="1"/>
+          <polygon points="90,112 110,112 114,128 86,128" />
+          <rect x="86" y="128" width="28" height="4" rx="1"/>
+        </g>
+        <!-- Texte PARIS -->
+        <text x="100" y="76" text-anchor="middle" font-family="Bebas Neue,Arial,sans-serif" font-size="16" fill="#FFD700" letter-spacing="4">PARIS</text>
+        <!-- Texte SAINT-GERMAIN -->
+        <text x="100" y="160" text-anchor="middle" font-family="Bebas Neue,Arial,sans-serif" font-size="10" fill="white" letter-spacing="2">SAINT-GERMAIN</text>
+        <!-- Étoiles -->
+        <text x="68" y="74" text-anchor="middle" font-size="10" fill="#FFD700">★</text>
+        <text x="132" y="74" text-anchor="middle" font-size="10" fill="#FFD700">★</text>
+        <!-- Bordure dorée bas -->
+        <path d="M15 135 Q15 200 100 232 Q185 200 185 135" fill="none" stroke="#FFD700" stroke-width="2"/>
+        <!-- LGM stylisé -->
+        <text x="100" y="180" text-anchor="middle" font-family="Bebas Neue,Arial,sans-serif" font-size="9" fill="#FFD700" letter-spacing="3">EN AVANT PARIS</text>
+      </svg>
+      <div class="header-text">
+        <div class="club-name">PSG</div>
+        <div class="subtitle">Expiration des contrats</div>
+        <div class="subtitle" style="letter-spacing:3px;margin-top:2px;">Saison 2025 / 26</div>
+      </div>
+    </div>
+    <div class="red-line"></div>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">Tous</button>
+    <button class="filter-btn" data-filter="Gardien">Gardiens</button>
+    <button class="filter-btn" data-filter="Défenseur">Défenseurs</button>
+    <button class="filter-btn" data-filter="Milieu">Milieux</button>
+    <button class="filter-btn" data-filter="Attaquant">Attaquants</button>
+    <button class="filter-btn" data-filter="2027">⚠️ 2027</button>
+    <button class="filter-btn" data-filter="2028">2028</button>
+    <button class="filter-btn" data-filter="2029">2029</button>
+    <button class="filter-btn" data-filter="2030">2030</button>
+  </div>
+
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white">
+      <circle cx="11" cy="11" r="7" stroke-width="2"/>
+      <path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="search" placeholder="Rechercher un joueur…">
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-col="name">Joueur <span class="sort-icon">↕</span></th>
+          <th data-col="poste">Poste <span class="sort-icon">↕</span></th>
+          <th data-col="year">Fin de contrat <span class="sort-icon">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<!-- MODAL -->
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-player-name" id="modalName"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ===== DONNÉES JOUEURS =====
+const playersData = {
+  "Lucas Chevalier": {
+    age: "24 ans (26/04/2001)", nationalite: "🇫🇷 Française", taille: "191 cm", pied: "Droit", valeur: "~35 M€",
+    carriere: [
+      { club: "LOSC Lille (formation)", annees: "2010–2023" },
+      { club: "Valenciennes (prêt)", annees: "2022–2023" },
+      { club: "LOSC Lille", annees: "2023–2025" },
+      { club: "Paris Saint-Germain", annees: "2025–présent" }
+    ],
+    bio: "Gardien titulaire de l'équipe de France espoirs, Lucas Chevalier s'est imposé comme l'un des meilleurs gardiens de Ligue 1 avec le LOSC avant de rejoindre le PSG en 2025. Réflexes explosifs, excellente gestion de la surface et grand sang-froid, il est considéré comme l'avenir du poste pour les Bleus."
+  },
+  "Matvey Safonov": {
+    age: "27 ans (07/06/1999)", nationalite: "🇷🇺 Russe", taille: "193 cm", pied: "Droit", valeur: "~18 M€",
+    carriere: [
+      { club: "Krasnodar (formation)", annees: "2007–2018" },
+      { club: "FK Krasnodar", annees: "2018–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Gardien international russe aux réflexes remarquables, Safonov est arrivé au PSG en 2024 comme doublure de luxe. Reconnu pour ses arrêts sur tirs puissants et sa sérénité, il a été l'un des meilleurs gardiens de la Premier Liga russe pendant plusieurs saisons."
+  },
+  "Renato Marin": {
+    age: "19 ans (2006)", nationalite: "🇧🇷 Brésilienne", taille: "188 cm", pied: "Droit", valeur: "~5 M€",
+    carriere: [
+      { club: "Flamengo (formation)", annees: "2014–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Jeune gardien brésilien très prometteur formé à Flamengo, Renato Marin a rejoint la formation du PSG pour développer son talent dans l'un des meilleurs centres d'entraînement d'Europe. Athlétique et agile, il représente l'avenir du poste au club."
+  },
+  "Achraf Hakimi": {
+    age: "26 ans (04/11/1998)", nationalite: "🇲🇦 Marocaine", taille: "181 cm", pied: "Droit", valeur: "~70 M€",
+    carriere: [
+      { club: "Real Madrid (formation)", annees: "2006–2017" },
+      { club: "Real Madrid", annees: "2017–2018" },
+      { club: "Borussia Dortmund (prêt)", annees: "2018–2020" },
+      { club: "Inter Milan", annees: "2020–2021" },
+      { club: "Paris Saint-Germain", annees: "2021–présent" }
+    ],
+    bio: "Latéral droit parmi les meilleurs mondiaux, Hakimi allie vitesse électrique, qualité de centre et instinct offensif redoutable. Vice-capitaine du PSG, il a été pilier du sacre en Ligue des champions. Figure emblématique de la sélection marocaine, il reste l'un des joueurs les plus complets à son poste."
+  },
+  "Lucas Beraldo": {
+    age: "22 ans (25/01/2003)", nationalite: "🇧🇷 Brésilienne", taille: "185 cm", pied: "Gauche", valeur: "~35 M€",
+    carriere: [
+      { club: "São Paulo FC (formation)", annees: "2010–2023" },
+      { club: "São Paulo FC", annees: "2023–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Défenseur central gaucher brésilien au profil moderne, Beraldo s'est imposé rapidement au PSG grâce à sa lecture du jeu et sa relance propre. Solide dans les duels et très à l'aise balle au pied, il est considéré comme l'un des défenseurs les plus prometteurs de sa génération."
+  },
+  "Marquinhos": {
+    age: "31 ans (14/05/1994)", nationalite: "🇧🇷 Brésilienne", taille: "183 cm", pied: "Droit", valeur: "~30 M€",
+    carriere: [
+      { club: "São Paulo FC (formation)", annees: "2001–2012" },
+      { club: "São Paulo FC", annees: "2012–2013" },
+      { club: "AS Roma", annees: "2012–2013" },
+      { club: "Paris Saint-Germain", annees: "2013–présent" }
+    ],
+    bio: "Légende vivante du PSG, Marquinhos est capitaine du club depuis 2020. Défenseur central d'élite, il incarne la stabilité, le leadership et la classe depuis plus de dix ans à Paris. Champion de France à de nombreuses reprises, il a vécu toute la transformation du club à l'ère QSI."
+  },
+  "Illia Zabarnyi": {
+    age: "23 ans (01/09/2002)", nationalite: "🇺🇦 Ukrainienne", taille: "190 cm", pied: "Droit", valeur: "~45 M€",
+    carriere: [
+      { club: "Dynamo Kyiv (formation)", annees: "2010–2020" },
+      { club: "Dynamo Kyiv", annees: "2020–2023" },
+      { club: "AFC Bournemouth", annees: "2023–2025" },
+      { club: "Paris Saint-Germain", annees: "2025–présent" }
+    ],
+    bio: "Défenseur central ukrainien puissant et athlétique, Zabarnyi s'est révélé en Premier League avec Bournemouth avant de rejoindre le PSG. Excellent dans les duels aériens, il apporte robustesse et intensité défensive. Pilier de la sélection ukrainienne, il est l'un des meilleurs défenseurs de sa génération."
+  },
+  "Lucas Hernández": {
+    age: "29 ans (14/02/1996)", nationalite: "🇫🇷 Française", taille: "184 cm", pied: "Gauche", valeur: "~22 M€",
+    carriere: [
+      { club: "Atlético de Madrid (formation)", annees: "2002–2014" },
+      { club: "Atlético de Madrid", annees: "2014–2019" },
+      { club: "Bayern Munich", annees: "2019–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Champion du monde 2018 avec les Bleus, Lucas Hernández est un défenseur gauche rugueux et engagé. Passé par l'Atlético et le Bayern, il a rejoint le PSG en 2023. Sa carrière a été ponctuée de graves blessures aux ligaments, mais il reste un défenseur de très haut niveau quand il est à 100%."
+  },
+  "Nuno Mendes": {
+    age: "23 ans (19/06/2002)", nationalite: "🇵🇹 Portugaise", taille: "177 cm", pied: "Gauche", valeur: "~60 M€",
+    carriere: [
+      { club: "Sporting CP (formation)", annees: "2012–2021" },
+      { club: "Sporting CP", annees: "2021" },
+      { club: "Paris Saint-Germain (prêt)", annees: "2021–2022" },
+      { club: "Paris Saint-Germain", annees: "2022–présent" }
+    ],
+    bio: "Latéral gauche d'exception, Nuno Mendes est l'un des meilleurs au monde à son poste malgré son jeune âge. Vitesse, débordements tranchants et qualité défensive font de lui un joueur complet. Formé au Sporting CP, il est indispensable au PSG et à l'équipe nationale portugaise."
+  },
+  "Willian Pacho": {
+    age: "24 ans (16/10/2001)", nationalite: "🇪🇨 Équatorienne", taille: "185 cm", pied: "Droit", valeur: "~45 M€",
+    carriere: [
+      { club: "Independiente del Valle", annees: "2019–2022" },
+      { club: "Royal Antwerp", annees: "2022–2023" },
+      { club: "Eintracht Frankfurt", annees: "2023–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Défenseur central équatorien au profil spectaculaire, Pacho impressionne par sa solidité dans les duels, sa vitesse et sa capacité à sortir le ballon proprement. Il s'est imposé comme titulaire indiscutable au PSG dès sa première saison, participant au titre en Ligue des champions."
+  },
+  "Fabián Ruiz": {
+    age: "29 ans (03/04/1996)", nationalite: "🇪🇸 Espagnole", taille: "189 cm", pied: "Gauche", valeur: "~40 M€",
+    carriere: [
+      { club: "Real Betis (formation)", annees: "2008–2016" },
+      { club: "Real Betis", annees: "2016–2018" },
+      { club: "Naples", annees: "2018–2022" },
+      { club: "Paris Saint-Germain", annees: "2022–présent" }
+    ],
+    bio: "Milieu de terrain espagnol élégant et technique, Fabián Ruiz est l'un des meilleurs relayeurs d'Europe. Champion d'Europe 2024 avec la Roja, il est reconnu pour sa vision du jeu, son volume de course et sa qualité de passe longue. Cadre indiscutable sous Luis Enrique au PSG."
+  },
+  "Désiré Doué": {
+    age: "20 ans (03/06/2005)", nationalite: "🇫🇷 Française", taille: "177 cm", pied: "Droit", valeur: "~80 M€",
+    carriere: [
+      { club: "Stade Rennais (formation)", annees: "2012–2023" },
+      { club: "Stade Rennais", annees: "2023–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Ailier français d'une précocité exceptionnelle, Désiré Doué a explosé au grand jour avec le PSG dès sa première saison. Dribbleur hors norme, rapide et capable de jouer des deux côtés, il est considéré comme l'un des plus grands talents du football français. Sa participation au sacre européen du PSG a révélé au monde entier son immense potentiel."
+  },
+  "Vitinha": {
+    age: "26 ans (13/02/1999)", nationalite: "🇵🇹 Portugaise", taille: "169 cm", pied: "Droit", valeur: "~75 M€",
+    carriere: [
+      { club: "FC Porto (formation)", annees: "2009–2020" },
+      { club: "Wolverhampton (prêt)", annees: "2020–2021" },
+      { club: "FC Porto", annees: "2021–2022" },
+      { club: "Paris Saint-Germain", annees: "2022–présent" }
+    ],
+    bio: "Milieu de terrain portugais technique et infatigable, Vitinha est le métronome du PSG. Sa précision de passe, son pressing intense et sa vision du jeu en font un joueur clé du système de Luis Enrique. Malgré sa petite taille, il domine les espaces et dicte le rythme avec une autorité remarquable."
+  },
+  "Kang-In Lee": {
+    age: "25 ans (19/02/2001)", nationalite: "🇰🇷 Coréenne", taille: "175 cm", pied: "Droit", valeur: "~55 M€",
+    carriere: [
+      { club: "Valencia CF (formation)", annees: "2011–2021" },
+      { club: "Valencia CF", annees: "2019–2021" },
+      { club: "Real Mallorca", annees: "2021–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Milieu offensif coréen aux qualités techniques impressionnantes, Lee Kang-in s'est imposé au PSG comme l'une des révélations du championnat. Vainqueur de la Coupe du monde U20 2019 avec la Corée, il est reconnu pour sa créativité, son dribble et sa capacité à faire la différence dans les petits espaces."
+  },
+  "Senny Mayulu": {
+    age: "19 ans (11/11/2006)", nationalite: "🇫🇷 Française", taille: "178 cm", pied: "Droit", valeur: "~20 M€",
+    carriere: [
+      { club: "Paris Saint-Germain (formation)", annees: "2015–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Pur produit du centre de formation du PSG, Senny Mayulu est l'une des plus belles promesses du football français. Milieu offensif polyvalent capable d'évoluer sur les ailes ou en soutien de l'attaquant, il impressionne par sa technique, sa vitesse de décision et son audace. Il a su saisir ses chances sous Luis Enrique avec brio."
+  },
+  "Dro Fernández": {
+    age: "18 ans (2007)", nationalite: "🇪🇸 Espagnole", taille: "174 cm", pied: "Droit", valeur: "~8 M€",
+    carriere: [
+      { club: "FC Barcelone (formation)", annees: "2015–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Jeune milieu espagnol formé à La Masia du FC Barcelone, Pedro 'Dro' Fernández a rejoint le PSG pour continuer son développement. Très technique et intelligent dans ses placements, il incarne la nouvelle philosophie du club parisien tournée vers la jeunesse et l'avenir."
+  },
+  "Bradley Barcola": {
+    age: "23 ans (02/09/2002)", nationalite: "🇫🇷 Française", taille: "180 cm", pied: "Gauche", valeur: "~80 M€",
+    carriere: [
+      { club: "Olympique Lyonnais (formation)", annees: "2010–2022" },
+      { club: "Olympique Lyonnais", annees: "2022–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Ailier gauche explosif et redoutable balle au pied, Barcola est devenu l'un des joueurs les plus excitants du football européen. Formé à l'OL, il a explosé au PSG avec des saisons XXL, attirant l'attention de l'équipe de France. Sa vitesse, sa technique et son sens du but en font une arme offensive majeure."
+  },
+  "Warren Zaïre-Emery": {
+    age: "20 ans (08/03/2006)", nationalite: "🇫🇷 Française", taille: "176 cm", pied: "Droit", valeur: "~90 M€",
+    carriere: [
+      { club: "Paris Saint-Germain (formation)", annees: "2013–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Prodige absolu du PSG et du football français, Zaïre-Emery est devenu à 17 ans le plus jeune buteur de l'histoire du PSG en Ligue des champions. Milieu box-to-box au moteur inépuisable, il combine pressing, passes clés et buts importants. Véritable trésor national, il est l'avenir du milieu de terrain français."
+  },
+  "Quentin Ndjantou": {
+    age: "18 ans (2007)", nationalite: "🇫🇷 Française", taille: "172 cm", pied: "Droit", valeur: "~5 M€",
+    carriere: [
+      { club: "Paris Saint-Germain (formation)", annees: "2016–présent" },
+      { club: "Paris Saint-Germain", annees: "2025–présent" }
+    ],
+    bio: "Jeune milieu offensif formé entièrement au PSG, Ndjantou est considéré comme l'une des pépites du centre de formation parisien. Technique et rapide, il a récemment franchi le cap professionnel et représente la continuité du projet de formation du club."
+  },
+  "João Neves": {
+    age: "21 ans (27/09/2004)", nationalite: "🇵🇹 Portugaise", taille: "172 cm", pied: "Droit", valeur: "~100 M€",
+    carriere: [
+      { club: "Benfica (formation)", annees: "2012–2023" },
+      { club: "Benfica", annees: "2023–2024" },
+      { club: "Paris Saint-Germain", annees: "2024–présent" }
+    ],
+    bio: "Milieu défensif portugais d'une maturité exceptionnelle pour son âge, João Neves est l'un des transferts les plus réussis du PSG. Ses interceptions, sa vision du jeu et sa précision technique au-delà de ses 20 ans laissent entrevoir un avenir au sommet. Il est déjà un élément incontournable au PSG et en sélection portugaise."
+  },
+  "Khvicha Kvaratskhelia": {
+    age: "24 ans (12/02/2001)", nationalite: "🇬🇪 Géorgienne", taille: "183 cm", pied: "Gauche", valeur: "~100 M€",
+    carriere: [
+      { club: "Dinamo Tbilisi (formation)", annees: "2008–2017" },
+      { club: "Rustavi / Lokomotivi (prêts)", annees: "2017–2019" },
+      { club: "Rubin Kazan", annees: "2019–2022" },
+      { club: "Naples (SSC Napoli)", annees: "2022–2025" },
+      { club: "Paris Saint-Germain", annees: "2025–présent" }
+    ],
+    bio: "Ailier géorgien de classe mondiale, 'Kvara' a révolutionné le football avec Naples en remportant le Scudetto 2023. Reconnu pour ses dribbles dévastateurs, son sens du but et son énergie débordante, il apporte au PSG une dimension technique et créative supplémentaire. Idole nationale en Géorgie, il est l'un des joueurs les plus spectaculaires du monde."
+  },
+  "Gonçalo Ramos": {
+    age: "24 ans (20/06/2001)", nationalite: "🇵🇹 Portugaise", taille: "187 cm", pied: "Droit", valeur: "~65 M€",
+    carriere: [
+      { club: "Benfica (formation)", annees: "2008–2021" },
+      { club: "Portimonense (prêt)", annees: "2021–2022" },
+      { club: "Benfica", annees: "2022–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Avant-centre portugais puissant et efficace, Gonçalo Ramos s'est fait connaître au monde entier avec son hat-trick contre la Suisse lors du Mondial 2022. Excellent dos au but, fort de la tête et habile dans les finitions, il est le numéro 9 titulaire du PSG et de la sélection portugaise."
+  },
+  "Ousmane Dembélé": {
+    age: "28 ans (15/05/1997)", nationalite: "🇫🇷 Française", taille: "178 cm", pied: "Droit", valeur: "~70 M€",
+    carriere: [
+      { club: "Stade Rennais (formation)", annees: "2010–2016" },
+      { club: "Borussia Dortmund", annees: "2016–2017" },
+      { club: "FC Barcelone", annees: "2017–2023" },
+      { club: "Paris Saint-Germain", annees: "2023–présent" }
+    ],
+    bio: "Ailier droit français parmi les plus talentueux de sa génération, Dembélé impressionne par sa technique hors norme, sa vitesse et sa capacité à créer du danger sur chaque dribble. Auteur d'une saison extraordinaire avec le PSG en 2024-25, il est l'un des artisans majeurs du sacre en Ligue des champions. Champion du monde 2018."
+  },
+  "Ibrahim Mbaye": {
+    age: "18 ans (2007)", nationalite: "🇫🇷 Française", taille: "175 cm", pied: "Droit", valeur: "~6 M€",
+    carriere: [
+      { club: "Paris Saint-Germain (formation)", annees: "2015–présent" },
+      { club: "Paris Saint-Germain", annees: "2025–présent" }
+    ],
+    bio: "Jeune attaquant formé au PSG et considéré comme l'une des plus grandes promesses du centre de formation parisien. Vif, technique et doté d'un sens du but naturel, Ibrahim Mbaye vient de signer son premier contrat professionnel, illustrant la confiance que le club place en lui pour l'avenir."
+  }
+};
+
+const players = Object.entries(playersData).map(([name, data]) => {
+  const postes = {
+    "Lucas Chevalier":"Gardien","Matvey Safonov":"Gardien","Renato Marin":"Gardien",
+    "Achraf Hakimi":"Défenseur","Lucas Beraldo":"Défenseur","Marquinhos":"Défenseur",
+    "Illia Zabarnyi":"Défenseur","Lucas Hernández":"Défenseur","Nuno Mendes":"Défenseur","Willian Pacho":"Défenseur",
+    "Fabián Ruiz":"Milieu","Désiré Doué":"Milieu","Vitinha":"Milieu","Kang-In Lee":"Milieu",
+    "Senny Mayulu":"Milieu","Dro Fernández":"Milieu","Bradley Barcola":"Milieu",
+    "Warren Zaïre-Emery":"Milieu","Quentin Ndjantou":"Milieu","João Neves":"Milieu",
+    "Khvicha Kvaratskhelia":"Attaquant","Gonçalo Ramos":"Attaquant","Ousmane Dembélé":"Attaquant","Ibrahim Mbaye":"Attaquant"
+  };
+  const years = {
+    "Lucas Chevalier":2030,"Matvey Safonov":2029,"Renato Marin":2030,
+    "Achraf Hakimi":2029,"Lucas Beraldo":2028,"Marquinhos":2028,"Illia Zabarnyi":2030,
+    "Lucas Hernández":2028,"Nuno Mendes":2029,"Willian Pacho":2029,
+    "Fabián Ruiz":2027,"Désiré Doué":2029,"Vitinha":2029,"Kang-In Lee":2028,
+    "Senny Mayulu":2027,"Dro Fernández":2030,"Bradley Barcola":2028,
+    "Warren Zaïre-Emery":2029,"Quentin Ndjantou":2028,"João Neves":2029,
+    "Khvicha Kvaratskhelia":2029,"Gonçalo Ramos":2028,"Ousmane Dembélé":2028,"Ibrahim Mbaye":2028
+  };
+  return { name, poste: postes[name], year: years[name] };
+});
+
+const badgeClass = { Gardien:'badge-gk', Défenseur:'badge-def', Milieu:'badge-mid', Attaquant:'badge-att' };
+let currentFilter = 'all', currentSort = { col:'year', dir:1 }, searchVal = '';
+
+function renderTable() {
+  let data = [...players];
+  if (currentFilter !== 'all') {
+    if (['2027','2028','2029','2030'].includes(currentFilter)) data = data.filter(p => p.year === +currentFilter);
+    else data = data.filter(p => p.poste === currentFilter);
+  }
+  if (searchVal) data = data.filter(p => p.name.toLowerCase().includes(searchVal.toLowerCase()));
+  data.sort((a,b) => { const va=a[currentSort.col],vb=b[currentSort.col]; return (va<vb?-1:va>vb?1:0)*currentSort.dir; });
+
+  const tbody = document.getElementById('tbody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="3" class="empty">Aucun joueur trouvé</td></tr>`;
+  } else {
+    tbody.innerHTML = data.map((p,i) => `
+      <tr data-name="${p.name}" style="animation-delay:${i*0.03}s">
+        <td><strong>${p.name}</strong><div class="click-hint">↗ Voir le profil</div></td>
+        <td><span class="badge ${badgeClass[p.poste]}">${p.poste}</span></td>
+        <td><div class="contract-wrap">
+          <span class="contract-year year-${p.year}">${p.year}</span>
+          <div class="bar-track"><div class="bar-fill fill-${p.year}"></div></div>
+        </div></td>
+      </tr>`).join('');
+    tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => openModal(tr.dataset.name)));
+  }
+
+  const counts = {};
+  data.forEach(p => counts[p.year] = (counts[p.year]||0)+1);
+  document.getElementById('stats').innerHTML =
+    Object.keys(counts).sort().map(y => `<div class="stat-card"><div class="stat-num" style="color:${y==2027?'var(--red)':y==2028?'#ff9c40':'var(--gold)'}">${counts[y]}</div><div class="stat-label">Exp. ${y}</div></div>`).join('') +
+    `<div class="stat-card"><div class="stat-num">${data.length}</div><div class="stat-label">Total affiché</div></div>`;
+}
+
+// ===== MODAL (données locales, pas d'API) =====
+function openModal(playerName) {
+  const player = players.find(p => p.name === playerName);
+  const d = playersData[playerName];
+  if (!player || !d) return;
+
+  document.getElementById('modalName').textContent = playerName;
+  document.getElementById('modalMeta').innerHTML = `
+    <span class="modal-tag">${player.poste}</span>
+    <span class="modal-tag highlight">⏳ Contrat jusqu'en ${player.year}</span>`;
+
+  // On vide d'abord, puis on injecte avec animation
+  document.getElementById('modalBody').innerHTML = '';
+  document.getElementById('modalOverlay').classList.add('open');
+
+  // Léger délai pour que la transition de la modale se lance avant le contenu
+  setTimeout(() => renderModalContent(d), 80);
+}
+
+function renderModalContent(d) {
+  const fields = [
+    ['Âge', d.age], ['Nationalité', d.nationalite],
+    ['Taille', d.taille], ['Pied fort', d.pied], ['Valeur marchande', d.valeur]
+  ].filter(([,v]) => v);
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-content-inner">
+      <div class="info-grid">
+        ${fields.map(([l,v]) => `<div class="info-item"><div class="info-label">${l}</div><div class="info-value">${v}</div></div>`).join('')}
+      </div>
+      <div class="section-title">Carrière</div>
+      <ul class="career-list">
+        ${(d.carriere||[]).map((c,i) => `
+          <li class="career-item" style="animation-delay:${0.1 + i*0.06}s">
+            <div class="career-dot"></div>
+            <span>${c.club}</span>
+            <span class="career-years">${c.annees}</span>
+          </li>`).join('')}
+      </ul>
+      <div class="section-title">Profil</div>
+      <p class="bio-text">${d.bio}</p>
+    </div>`;
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  renderTable();
+});
+
+document.getElementById('search').addEventListener('input', e => { searchVal = e.target.value; renderTable(); });
+
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    currentSort = { col, dir: currentSort.col===col ? currentSort.dir*-1 : 1 };
+    document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+    th.classList.add('sorted');
+    th.querySelector('.sort-icon').textContent = currentSort.dir===1?'↑':'↓';
+    renderTable();
+  });
+});
+
+renderTable();
+</script>
+
+</body>
+</html>
